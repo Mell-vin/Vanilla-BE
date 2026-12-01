@@ -1,0 +1,22 @@
+# Local development only. These credentials match docker-compose.yml.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:${TURACO_DB_PORT:5442}/turaco
+    username: turaco
+    password: devpassword
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8190/realms/turaco
+          # Given separately so the API can start before Keycloak is ready.
+          jwk-set-uri: http://localhost:8190/realms/turaco/protocol/openid-connect/certs
+
+management:
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    za.co.turacomarket: DEBUG

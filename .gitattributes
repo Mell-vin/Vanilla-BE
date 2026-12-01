@@ -1,0 +1,6 @@
+/mvnw text eol=lf
+*.cmd text eol=crlf
+# These run on Linux servers.
+/deploy/** text eol=lf
+/keycloak/scripts/** text eol=lf
+/.github/** text eol=lf

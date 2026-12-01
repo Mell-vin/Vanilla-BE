@@ -1,0 +1,43 @@
+# Local development services. The ports are bound to this computer only, and differ
+# from Calesco's so both projects can run at once.
+name: turaco
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    ports:
+      - "127.0.0.1:${TURACO_DB_PORT:-5442}:5432"
+    environment:
+      POSTGRES_DB: turaco
+      POSTGRES_USER: turaco
+      POSTGRES_PASSWORD: devpassword
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U turaco -d turaco"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.6.4
+    command: start-dev --import-realm
+    ports:
+      - "127.0.0.1:8190:8080"
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    volumes:
+      - keycloak_data:/opt/keycloak/data
+      # Creates the turaco realm on first start. An existing realm is left alone.
+      - ./keycloak/realm:/opt/keycloak/data/import:ro
+
+  # Catches the emails Keycloak sends (verify email, password reset): http://localhost:8035
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:8035:8025"
+
+volumes:
+  postgres_data:
+  keycloak_data:

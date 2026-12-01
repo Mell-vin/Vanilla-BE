@@ -1,0 +1,60 @@
+spring:
+  application:
+    name: turaco-api
+  profiles:
+    default: local
+  jpa:
+    hibernate:
+      # Flyway owns the schema; Hibernate only checks that entities match it.
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        default_batch_fetch_size: 50
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Only accept tokens that were issued for this API.
+          audiences: turaco-api
+
+server:
+  port: 8090
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+turaco:
+  # The platform fee, added on top of the seller's price. Each rate applies only to
+  # the slice of the item price inside its band. The last band has no upper edge.
+  commission:
+    bands:
+      - up-to-rand: 200
+        rate-percent: 18
+      - up-to-rand: 500
+        rate-percent: 15
+      - up-to-rand: 2000
+        rate-percent: 12
+      - rate-percent: 10
+
+  # Business rules. Empty ones are still undecided: fill them in here or set the
+  # matching environment variable, such as TURACO_RULES_DISPATCHDAYS
+  # (dashes are dropped from the name).
+  # After changing anything sellers agree to, raise terms-version so they accept again.
+  rules:
+    terms-version: "0.1"
+    minimum-seller-age: 18
+    auto-release-days: 3
+    # Sales in rand above which a seller must register with CIPC.
+    registration-threshold-rand:
+    # Working days to mark an order ready.
+    dispatch-days:
+    # The law sets minimum return periods: confirm these with a lawyer.
+    change-of-mind-return-days:
+    faulty-return-days:
+    vat-treatment:
+    support-email:
+    information-officer:

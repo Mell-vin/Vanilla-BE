@@ -133,6 +133,10 @@ public class Product {
         return storeId;
     }
 
+    public UUID getCategoryId() {
+        return categoryId;
+    }
+
     public String getSlug() {
         return slug;
     }

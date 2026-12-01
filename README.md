@@ -25,8 +25,20 @@ The passwords and the `turaco-web` client secret here are for local development 
 
 Fee bands (`turaco.commission`) and business rules (`turaco.rules`) are in
 `src/main/resources/application.yaml`. Undecided rules are listed in a warning at startup.
-`GET /api/v1/settings` returns them. After changing anything sellers agree to, raise
+`GET /api/v1/settings` returns them, and the website reads them from there. After changing anything sellers agree to, raise
 `terms-version`: sellers must accept it before they can change their store or products.
+
+## Dummy data
+
+The `local` profile loads 5 invented stores, 34 products and a few reviews from
+`src/main/resources/db/seed`. To start with an empty database instead, remove that folder
+from `spring.flyway.locations` before the first start. To clear data already loaded, delete
+the `turaco_postgres_data` volume (this removes everything in the local database).
+
+## Pictures
+
+Products take up to 6 pictures and each store one logo: JPEG or PNG, up to 5 MB. Hidden
+details such as GPS position are removed. Pictures are stored in the database for now.
 
 ## Sign-in
 
@@ -92,5 +104,5 @@ Add a new numbered file for every change; never edit one that has already run.
 
 ## Not built yet
 
-Cart, wishlist, orders, payments, The Courier Guy, identity and bank checks, image and
-certificate uploads, reviews, and account deletion or data export.
+Cart, wishlist, orders, payments, The Courier Guy, identity and bank checks, certificate
+file uploads, writing reviews, and account deletion or data export.

@@ -10,11 +10,11 @@ import za.co.turacomarket.stores.Theme;
 /** A store as its owner and administrators see it, including private details. */
 record OwnStoreView(UUID id, String slug, String name, String tagline, StoreStatus status, Theme theme,
         Fulfilment fulfilment, FoodCertificateStatus foodCertificateStatus, String foodCertificateNumber,
-        String foodMunicipality) {
+        String foodMunicipality, UUID logoId) {
 
-    static OwnStoreView of(Store s) {
+    static OwnStoreView of(Store s, UUID logoId) {
         return new OwnStoreView(s.getId(), s.getSlug(), s.getName(), s.getTagline(), s.getStatus(), s.getTheme(),
                 s.getFulfilment(), s.getFoodCertificateStatus(), s.getFoodCertificateNumber(),
-                s.getFoodMunicipality());
+                s.getFoodMunicipality(), logoId);
     }
 }

@@ -1,9 +1,11 @@
 package za.co.turacomarket.catalog.internal;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -28,6 +30,16 @@ public interface ProductRepository extends JpaRepository<Product, UUID> {
             """)
     Optional<Product> findVisible(@Param("storeId") UUID storeId, @Param("slug") String slug,
             @Param("foodAllowed") boolean foodAllowed);
+
+    /** Other products in the same store, those in the same category first. */
+    @Query("""
+            select p from Product p
+            where p.storeId = :storeId and p.id <> :productId and p.published = true
+              and (p.food = false or :foodAllowed = true)
+            order by case when p.categoryId = :categoryId then 0 else 1 end, p.name, p.id
+            """)
+    List<Product> similar(@Param("storeId") UUID storeId, @Param("productId") UUID productId,
+            @Param("categoryId") UUID categoryId, @Param("foodAllowed") boolean foodAllowed, Limit limit);
 
     @Query("""
             select p from Product p

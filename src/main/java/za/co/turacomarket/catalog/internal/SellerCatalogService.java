@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import za.co.turacomarket.pricing.Pricing;
 import za.co.turacomarket.shared.ApiException;
+import za.co.turacomarket.shared.ImageUpload;
 import za.co.turacomarket.shared.PageResult;
 import za.co.turacomarket.shared.Slugs;
 import za.co.turacomarket.stores.Stores;
@@ -25,6 +26,8 @@ import za.co.turacomarket.stores.Stores;
 @Transactional
 class SellerCatalogService {
 
+    private static final int MAX_IMAGES = 6;
+
     private final ProductRepository products;
 
     private final CategoryRepository categories;
@@ -33,7 +36,11 @@ class SellerCatalogService {
 
     private final Pricing pricing;
 
-    SellerCatalogService(ProductRepository products, CategoryRepository categories, Stores stores, Pricing pricing) {
+    private final ProductImageRepository images;
+
+    SellerCatalogService(ProductRepository products, CategoryRepository categories, Stores stores, Pricing pricing,
+            ProductImageRepository images) {
+        this.images = images;
         this.products = products;
         this.categories = categories;
         this.stores = stores;
@@ -108,6 +115,24 @@ class SellerCatalogService {
         return view(product);
     }
 
+    SellerProduct addImage(Jwt token, UUID id, ImageUpload picture) {
+        Product product = product(id, stores.sellingAs(token).id());
+        List<ImageRef> placed = images.placed(List.of(id));
+        if (placed.size() >= MAX_IMAGES) {
+            throw new ApiException(HttpStatus.CONFLICT, "A product can have up to " + MAX_IMAGES + " pictures.");
+        }
+        int next = placed.stream().mapToInt(ImageRef::position).max().orElse(-1) + 1;
+        images.save(new ProductImage(id, next, picture.contentType(), picture.data()));
+        return view(product);
+    }
+
+    SellerProduct removeImage(Jwt token, UUID id, UUID imageId) {
+        Product product = product(id, stores.sellingAs(token).id());
+        images.delete(images.findByIdAndProductId(imageId, id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Picture not found")));
+        return view(product);
+    }
+
     private void check(ProductDetails details, UUID storeId) {
         String problem = details.problem();
         if (problem != null) {
@@ -119,7 +144,8 @@ class SellerCatalogService {
     private SellerProduct view(Product product) {
         ProductDetails d = product.details();
         return new SellerProduct(product.getId(), product.getSlug(), d, pricing.buyerPriceCents(d.priceCents()),
-                d.specialPriceCents() == null ? null : pricing.buyerPriceCents(d.specialPriceCents()));
+                d.specialPriceCents() == null ? null : pricing.buyerPriceCents(d.specialPriceCents()),
+                images.placed(List.of(product.getId())).stream().map(ImageRef::imageId).toList());
     }
 
     private List<CategoryView> tree(UUID storeId) {

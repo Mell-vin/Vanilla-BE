@@ -11,6 +11,10 @@ spring:
     properties:
       hibernate:
         default_batch_fetch_size: 50
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
   security:
     oauth2:
       resourceserver:

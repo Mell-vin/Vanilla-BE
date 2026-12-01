@@ -1,5 +1,8 @@
 # Local development only. These credentials match docker-compose.yml.
 spring:
+  flyway:
+    # db/seed holds dummy stores and products. Only this local profile loads it.
+    locations: classpath:db/migration,classpath:db/seed
   datasource:
     url: jdbc:postgresql://localhost:${TURACO_DB_PORT:5442}/turaco
     username: turaco

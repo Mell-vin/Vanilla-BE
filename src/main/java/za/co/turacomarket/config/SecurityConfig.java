@@ -39,6 +39,9 @@ public class SecurityConfig {
         "/api/v1/stores/*/categories",
         "/api/v1/stores/*/products",
         "/api/v1/stores/*/products/*",
+        "/api/v1/stores/*/products/*/similar",
+        "/api/v1/images/*",
+        "/api/v1/logos/*",
     };
 
     @Bean

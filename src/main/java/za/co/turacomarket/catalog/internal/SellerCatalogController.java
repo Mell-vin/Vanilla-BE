@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -21,8 +22,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import za.co.turacomarket.shared.PageResult;
+import za.co.turacomarket.shared.Uploads;
 
 @RestController
 @RequestMapping("/api/v1/seller")
@@ -79,5 +82,19 @@ class SellerCatalogController {
     SellerProduct update(@Parameter(hidden = true) @AuthenticationPrincipal Jwt token, @PathVariable UUID id,
             @Valid @RequestBody ProductDetails details) {
         return catalog.update(token, id, details);
+    }
+
+    @PostMapping(path = "/products/{id}/images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Add a JPEG or PNG picture to a product")
+    SellerProduct addImage(@Parameter(hidden = true) @AuthenticationPrincipal Jwt token, @PathVariable UUID id,
+            @RequestParam("file") MultipartFile file) {
+        return catalog.addImage(token, id, Uploads.picture(file));
+    }
+
+    @DeleteMapping("/products/{id}/images/{imageId}")
+    SellerProduct removeImage(@Parameter(hidden = true) @AuthenticationPrincipal Jwt token, @PathVariable UUID id,
+            @PathVariable UUID imageId) {
+        return catalog.removeImage(token, id, imageId);
     }
 }

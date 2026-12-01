@@ -40,7 +40,10 @@ class AdminStoreController {
 
     private final Clock clock;
 
-    AdminStoreController(StoreRepository stores, Clock clock) {
+    private final StoreLogoRepository logos;
+
+    AdminStoreController(StoreRepository stores, StoreLogoRepository logos, Clock clock) {
+        this.logos = logos;
         this.stores = stores;
         this.clock = clock;
     }
@@ -56,7 +59,7 @@ class AdminStoreController {
     List<OwnStoreView> queue() {
         return stores.findTop100ByStatusOrFoodCertificateStatusOrderByName(
                         StoreStatus.PENDING, FoodCertificateStatus.PENDING)
-                .stream().map(OwnStoreView::of).toList();
+                .stream().map(this::view).toList();
     }
 
     @PutMapping("/{id}/status")
@@ -66,7 +69,7 @@ class AdminStoreController {
         Store store = find(id);
         store.changeStatus(change.status());
         log.info("Admin {} set store {} to {}", admin.getSubject(), id, change.status());
-        return OwnStoreView.of(store);
+        return view(store);
     }
 
     @PostMapping("/{id}/food-certificate/verify")
@@ -79,7 +82,7 @@ class AdminStoreController {
         Store store = pending(id);
         store.confirmFoodCertificate(confirmation.officialName().strip(), confirmation.confirmedOn());
         log.info("Admin {} verified the food certificate of store {}", admin.getSubject(), id);
-        return OwnStoreView.of(store);
+        return view(store);
     }
 
     @PostMapping("/{id}/food-certificate/reject")
@@ -90,7 +93,13 @@ class AdminStoreController {
         }
         store.rejectFoodCertificate();
         log.info("Admin {} rejected the food certificate of store {}", admin.getSubject(), id);
-        return OwnStoreView.of(store);
+        return view(store);
+    }
+
+    private OwnStoreView view(Store store) {
+        UUID logoId = logos.idsFor(List.of(store.getId())).stream()
+                .findFirst().map(LogoRef::logoId).orElse(null);
+        return OwnStoreView.of(store, logoId);
     }
 
     private Store pending(UUID id) {

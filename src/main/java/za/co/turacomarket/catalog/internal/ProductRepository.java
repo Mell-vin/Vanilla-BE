@@ -9,12 +9,24 @@ import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface ProductRepository extends JpaRepository<Product, UUID> {
 
     boolean existsByStoreIdAndSlug(UUID storeId, String slug);
+
+    Optional<Product> findByStoreIdAndSlug(UUID storeId, String slug);
+
+    /** Takes stock only if there is enough, in one step. Returns 0 when there is not. */
+    @Modifying
+    @Query("update Product p set p.stock = p.stock - :quantity where p.id = :id and p.stock >= :quantity")
+    int takeStock(@Param("id") UUID id, @Param("quantity") int quantity);
+
+    @Modifying
+    @Query("update Product p set p.stock = p.stock + :quantity where p.id = :id")
+    int returnStock(@Param("id") UUID id, @Param("quantity") int quantity);
 
     boolean existsByCategoryId(UUID categoryId);
 

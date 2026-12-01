@@ -50,7 +50,7 @@ Users must confirm their email address. The emails appear in Mailpit.
 
 ### Try signed-in endpoints
 
-The website does not sign in to this API yet. To test by hand:
+The website handles this for you. To test the API by hand:
 
 1. Register at http://localhost:8190/realms/turaco/account and confirm the email in Mailpit.
 2. Get a token in PowerShell (it lasts 5 minutes):
@@ -81,6 +81,33 @@ docker compose exec postgres psql -U turaco -d turaco -c "UPDATE app_user SET ro
 
 Sellers mark their own products as food, so check new listings for food that is not marked.
 
+## Carts and orders
+
+A cart and wishlist belong to an account. Cart prices are calculated each time they are
+read; an order copies the names and prices in force when it was placed. One order holds a
+parcel for each seller, with its own delivery fee (`turaco.delivery.flat-fee-rand`, free
+above a seller's own minimum, in which case the seller pays it).
+
+| Parcel status      | Reached when                                      |
+|--------------------|---------------------------------------------------|
+| `AWAITING_PAYMENT` | Checkout. Stock is reserved.                      |
+| `TO_PACK`          | The order is paid                                 |
+| `READY`            | The seller has packed it                          |
+| `IN_TRANSIT`       | The courier collected it                          |
+| `DELIVERED`        | The courier delivered it                          |
+| `COMPLETED`        | The buyer confirmed, or the release days passed   |
+| `DISPUTED`         | The buyer reported a problem: payment stays held  |
+| `REFUNDED`         | An administrator settled a dispute for the buyer  |
+| `CANCELLED`        | Not paid in time, or the seller could not send it |
+
+**No money moves.** Payment is simulated, and only while
+`turaco.orders.simulated-payments` is on, which only the `local` profile sets. With it off,
+checkout is refused. Releases and refunds are records only. Courier updates are entered by
+an administrator (`/api/v1/admin/parcels`).
+
+An unpaid order is cancelled after `turaco.orders.unpaid-minutes` and its stock returned. A
+job that runs every minute does this and releases due payments.
+
 ## Tests
 
 `.\mvnw.cmd test`
@@ -88,7 +115,7 @@ Sellers mark their own products as food, so check new listings for food that is 
 ## Modules
 
 Each package under `za.co.turacomarket` is a module: `identity`, `stores`, `catalog`,
-`pricing`, `rules` and `shared`, plus `config` for wiring. A module may use another module's
+`shopping`, `orders`, `pricing`, `rules` and `shared`, plus `config` for wiring. A module may use another module's
 top-level package only; put private code in an `internal` subpackage. `ModularityTests`
 enforces this.
 
@@ -104,5 +131,6 @@ Add a new numbered file for every change; never edit one that has already run.
 
 ## Not built yet
 
-Cart, wishlist, orders, payments, The Courier Guy, identity and bank checks, certificate
-file uploads, writing reviews, and account deletion or data export.
+Real payments, payouts and refunds, The Courier Guy, emails about orders, identity and bank
+checks, certificate file uploads, writing reviews, and account deletion or data export.
+Before real payments, also block sellers from buying from their own store.

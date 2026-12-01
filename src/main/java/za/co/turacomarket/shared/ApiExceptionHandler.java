@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -54,6 +55,14 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         log.warn("Data conflict", exception);
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
                 "That clashes with something already saved. Refresh and try again.");
+    }
+
+    /** Someone else changed the same record first, such as paying as an order expires. */
+    @ExceptionHandler(ConcurrencyFailureException.class)
+    ProblemDetail handleStale(ConcurrencyFailureException exception) {
+        log.info("Concurrent change: {}", exception.getMessage());
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                "This was changed a moment ago. Refresh and try again.");
     }
 
     /** Log the cause, but never send internal details to the client. */

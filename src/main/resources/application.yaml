@@ -44,6 +44,17 @@ turaco:
         rate-percent: 12
       - rate-percent: 10
 
+  # One delivery fee per parcel, until the courier's own quotes are connected.
+  delivery:
+    flat-fee-rand: 99
+
+  orders:
+    # How long stock is held for an order that has not been paid.
+    unpaid-minutes: 30
+    # No payment provider is connected, so checkout is refused unless this is on.
+    # Only application-local.yml turns it on. Never enable it where real orders happen.
+    simulated-payments: false
+
   # Business rules. Empty ones are still undecided: fill them in here or set the
   # matching environment variable, such as TURACO_RULES_DISPATCHDAYS
   # (dashes are dropped from the name).

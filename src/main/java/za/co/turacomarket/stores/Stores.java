@@ -63,8 +63,20 @@ public class Stores {
         return summary(store);
     }
 
+    /**
+     * The signed-in user's own store, whatever its state. Used to finish orders that
+     * buyers have already paid for, even when new selling is paused.
+     */
+    @Transactional
+    public StoreSummary ownedBy(Jwt token) {
+        return stores.findByOwnerId(accounts.signedIn(token).id())
+                .map(Stores::summary)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "You have not set up a store yet."));
+    }
+
     private static StoreSummary summary(Store store) {
         return new StoreSummary(store.getId(), store.getSlug(), store.getName(),
-                store.getFoodCertificateStatus() == FoodCertificateStatus.VERIFIED);
+                store.getFoodCertificateStatus() == FoodCertificateStatus.VERIFIED,
+                store.getStatus() == StoreStatus.ACTIVE, store.getFulfilment().freeDeliveryOverCents());
     }
 }
